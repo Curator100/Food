@@ -1,0 +1,158 @@
+<html>
+  <head>
+    <title>SmartFood Rescue</title>
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f9f9f9;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding-top: 50px;
+      }
+
+      .container {
+        background: white;
+        padding: 30px 40px;
+        border-radius: 20px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        width: 400px;
+        text-align: center;
+      }
+
+      h1 {
+        margin-bottom: 20px;
+        color: #2e7d32;
+      }
+
+      input[type="file"] {
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        width: 100%;
+        margin-bottom: 15px;
+      }
+
+      img {
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      }
+
+      button {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 15px;
+        background-color: #ff9800;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 15px;
+        margin-right: 10px;
+        transition: 0.3s;
+      }
+
+      button:hover {
+        background-color: #fb8c00;
+      }
+
+      #resultBox {
+        margin-top: 20px;
+        text-align: left;
+        background: #f1f8e9;
+        padding: 15px;
+        border-radius: 15px;
+        min-height: 80px;
+        max-height: 200px;
+        overflow-y: auto;
+        word-wrap: break-word;
+        white-space: pre-wrap;
+      }
+
+      .action-buttons {
+        margin-top: 15px;
+      }
+
+      .footer {
+        margin-top: 20px;
+        font-size: 12px;
+        color: #777;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>SmartFood Rescue</h1>
+      <input type="file" id="fileInput" accept="image/*">
+      <img id="preview" width="250" style="margin-top:10px; display:none;">
+      <br>
+      <button id="analyzeBtn">Analyze Food</button>
+
+      <div id="resultBox"></div>
+
+      <div class="action-buttons" style="display:none;">
+        <button id="donateBtn">Donate</button>
+        <button id="consumeBtn">Consume</button>
+      </div>
+
+      <div class="footer">AI-powered food safety analysis | Team Food of God</div>
+    </div>
+
+    <script>
+      const fileInput = document.getElementById("fileInput");
+      const preview = document.getElementById("preview");
+      const analyzeBtn = document.getElementById("analyzeBtn");
+      const resultBox = document.getElementById("resultBox");
+      const actionButtons = document.querySelector(".action-buttons");
+      let file = null;
+
+      fileInput.addEventListener("change", () => {
+        file = fileInput.files[0];
+        if (!file) return;
+
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+        resultBox.innerHTML = "";
+        actionButtons.style.display = "none";
+      });
+
+      analyzeBtn.addEventListener("click", async () => {
+        if (!file) {
+          resultBox.innerHTML = "⚠️ Please upload an image first!";
+          return;
+        }
+
+        resultBox.innerHTML = "⏳ Analyzing food...";
+        actionButtons.style.display = "none";
+
+        puter.ai
+          .chat(
+            `You are a food safety and quality expert. 
+            Analyze the given food image and provide:
+            1. A short description of the food under 3 lines .
+            2. A rating from 1–10:
+               - 1 = very bad/inedible
+               - 10 = very good
+               - Above 6 = human edible
+               - Above 3 = animal edible`,
+            file,
+            { model: "gpt-5-nano" }
+          )
+          .then(output => {
+            resultBox.innerHTML = `<b>Analysis Result:</b><br>${output}`;
+            actionButtons.style.display = "block";
+          });
+      });
+
+      // Optional: Add click events for buttons
+      document.getElementById("donateBtn").addEventListener("click", () => {
+        alert("✅ Thank you! Volunteers will collect this food soon.");
+      });
+
+      document.getElementById("consumeBtn").addEventListener("click", () => {
+        alert("🍽 Enjoy your safe food!");
+      });
+    </script>
+  </body>
+</html>
